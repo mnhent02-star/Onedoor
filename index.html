@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원도어 다이어리</title>
+<meta name="theme-color" content="#2340d8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1330);--ink:light-dark(#111633,#eef0ff);--mute:light-dark(#5b6185,#a7acd0);--line:light-dark(#e3e6f5,#262d5c);--card:light-dark(#f4f6ff,#161d45);--blue:#2340d8;--blue2:light-dark(#2340d8,#4a63ff);--sun:#ffd23f;--red:#ff5a3c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.app{max-width:620px;margin:0 auto;padding-bottom:96px}
+.sec{padding:20px 16px}
+.small{font-size:13px;color:var(--mute)}
+.btn{min-height:44px;border:0;border-radius:14px;padding:0 18px;background:var(--blue);color:#fff;font-weight:700}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn.sun{background:var(--sun);color:#111633}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-weight:500;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top b{font-family:"Black Han Sans";font-weight:400;font-size:22px;letter-spacing:.5px}
+.top b span{color:var(--blue2)}
+.sync{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
+.sync.cloud i{background:#22c08a}
+</style>
+<header class="top">
+  <b>ONEDOOR <span>DIARY</span></b>
+  <div class="sync" id="sync"><i></i><span>불러오는 중</span></div>
+</header>
+
+<!-- HOME -->
+<style>
+.hero{background:var(--blue);color:#fff;padding:22px 16px 24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:center}
+.hero h1{font-size:clamp(32px,9vw,46px)}
+.hero p{margin:8px 0 0;font-size:15px;opacity:.9}
+.dd{margin-top:16px;background:rgba(255,255,255,.12);border-radius:16px;padding:12px 14px}
+.dd b{font-family:"Black Han Sans";font-weight:400;font-size:34px;color:var(--sun);line-height:1}
+.dd div{font-size:14px}
+.door{width:100%;max-height:260px}
+.bdays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.bd{background:var(--card);border-radius:14px;padding:10px;text-align:center}
+.bd .av{width:42px;height:42px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px}
+.bd b{display:block;font-size:14px}
+.bd span{font-size:12px;color:var(--mute)}
+.bd.next{outline:2px solid var(--sun)}
+.news{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.news li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.news time{font-size:13px;font-weight:700;color:var(--blue2)}
+.news b{display:block;font-size:15px}
+.news span{font-size:14px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sh h2{font-size:24px}
+</style>
+<main class="view" id="v-home">
+  <section class="hero">
+    <div>
+      <h1>오늘도<br>똑똑똑,<br>원도어</h1>
+      <p>보넥도 소식 보고, 포카 모으고, 덕질 기록 남기기</p>
+      <div class="dd"><b id="ddNum">D-</b><div id="ddTxt">계산 중</div></div>
+    </div>
+    <svg class="door" viewBox="0 0 160 240" role="img" aria-label="노란 문 일러스트">
+      <rect x="18" y="14" width="124" height="216" rx="8" fill="#1a2fa8"/>
+      <rect x="30" y="26" width="100" height="204" rx="4" fill="#ffd23f"/>
+      <rect x="44" y="44" width="72" height="62" rx="4" fill="none" stroke="#111633" stroke-width="3"/>
+      <rect x="44" y="124" width="72" height="80" rx="4" fill="none" stroke="#111633" stroke-width="3"/>
+      <circle cx="112" cy="132" r="7" fill="#111633"/>
+      <text x="80" y="82" text-anchor="middle" font-family="Black Han Sans" font-size="20" fill="#111633">BND</text>
+      <rect x="6" y="226" width="148" height="10" rx="3" fill="#ff5a3c"/>
+      <path d="M50 160h26M50 172h40M50 184h20" stroke="#111633" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><h2>멤버 생일</h2><span class="small">노란 테두리 = 다음 생일</span></div>
+    <div class="bdays" id="bdays"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><h2>최근 소식</h2><span class="small" id="newsAt">매일 아침 업데이트</span></div>
+    <ul class="news" id="news"></ul>
+    <p class="small">제목을 누르면 원문 기사로 가요. 더 자세한 건 공식 채널에서!</p>
+    <div class="links">
+      <a href="https://weverse.io/boynextdoor" target="_blank" rel="noopener">Weverse</a>
+      <a href="https://x.com/BOYNEXTDOOR_KOZ" target="_blank" rel="noopener">X (공식)</a>
+      <a href="https://www.youtube.com/results?search_query=BOYNEXTDOOR" target="_blank" rel="noopener">YouTube</a>
+    </div>
+  </section>
+</main>
+
+<!-- PHOTOCARDS -->
+<style>
+.stats{display:grid;gap:6px;margin:14px 0}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i em{display:block;height:100%;border-radius:5px}
+.bar b{text-align:right}
+.tools{display:flex;gap:8px;margin:12px 0}
+.tools input{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pc{position:relative;aspect-ratio:55/85;border-radius:10px;overflow:hidden;background:var(--card);border:0;padding:0}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .tag{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;color:#fff;padding:2px 7px;border-radius:99px}
+.pc .wish{position:absolute;inset:0;background:rgba(14,19,48,.45);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px}
+.pc .fav{position:absolute;right:6px;top:6px;width:18px;height:18px}
+.empty{text-align:center;padding:40px 16px;border:2px dashed var(--line);border-radius:18px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.fab{position:fixed;right:max(16px,calc(50% - 294px));bottom:84px;z-index:6;height:56px;padding:0 22px;border-radius:28px;border:0;background:var(--sun);color:#111633;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+</style>
+<main class="view" id="v-cards">
+  <section class="sec">
+    <div class="sh"><h2>내 포카 바인더</h2><span class="small" id="pcCount"></span></div>
+    <div class="stats" id="stats"></div>
+    <div class="chips" id="memChips"></div>
+    <div class="chips" id="ownChips" style="margin-top:8px"></div>
+    <div class="tools"><input id="q" type="search" placeholder="앨범·버전·메모 검색" aria-label="포카 검색"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <button class="fab" id="addPc" hidden>+ 포카 찍기</button>
+</main>
+
+<!-- ARCHIVE -->
+<style>
+.tl{list-style:none;margin:14px 0 0;padding:0 0 0 18px;border-left:3px solid var(--line)}
+.tl li{position:relative;padding:0 0 18px 14px}
+.tl li::before{content:"";position:absolute;left:-26px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--blue2);border:3px solid var(--bg)}
+.tl li.mine::before{background:var(--red)}
+.tl time{font-size:13px;font-weight:700;color:var(--mute)}
+.tl b{display:block;font-size:16px}
+.tl p{margin:2px 0 0;font-size:14px;color:var(--mute);white-space:pre-wrap}
+.tl .k{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--card);margin-left:6px;vertical-align:2px}
+.tl .del{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;padding:4px 0;min-height:32px}
+</style>
+<main class="view" id="v-archive">
+  <section class="sec">
+    <div class="sh"><h2>덕질 아카이브</h2><button class="btn sun" id="addLog" hidden>+ 기록 쓰기</button></div>
+    <p class="small">보넥도 발매 연표 위에 내 콘서트·팬싸·음방 기록을 같이 쌓아요.</p>
+    <div class="chips" id="tlChips"></div>
+    <ul class="tl" id="tl"></ul>
+  </section>
+</main>
+
+<!-- INFO -->
+<style>
+.mems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mem{border-radius:16px;padding:14px;color:#fff}
+.mem h3{font-size:24px}
+.mem div{font-size:13px;opacity:.92;margin-top:4px}
+.disc{list-style:none;margin:12px 0 0;padding:0}
+.disc li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.disc time{font-size:13px;color:var(--mute);font-weight:700}
+.disc b{font-size:15px}
+.disc span{display:block;font-size:13px;color:var(--mute)}
+</style>
+<main class="view" id="v-info">
+  <section class="sec">
+    <h2>BOYNEXTDOOR</h2>
+    <p class="small">KOZ엔터테인먼트 · 2023년 5월 30일 데뷔 · 팬덤명 원도어(ONEDOOR)</p>
+    <div class="mems" id="mems"></div>
+  </section>
+  <section class="sec">
+    <h2>디스코그래피</h2>
+    <ul class="disc" id="disc"></ul>
+    <p class="small">국내 주요 앨범 위주로 정리했어요. 일본 발매작은 다음 버전에 추가 예정.</p>
+  </section>
+  <section class="sec">
+    <h2>백업</h2>
+    <p class="small">포카와 기록은 이 폰 안에만 저장돼요. 폰을 바꾸거나 인터넷 기록을 지우기 전에 꼭 백업 파일을 저장해 두세요.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="bkOut">백업 파일 저장</button>
+      <label class="btn ghost" for="bkIn" style="display:inline-flex;align-items:center;justify-content:center;flex:1">백업 불러오기</label>
+      <input type="file" id="bkIn" accept="application/json,.json" hidden>
+    </div>
+    <p class="small" id="bkMsg"></p>
+  </section>
+</main>
+
+</div>
+
+<!-- NAV -->
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav a{min-height:62px;display:grid;place-items:center;align-content:center;gap:2px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:700}
+nav a svg{width:24px;height:24px}
+nav a[aria-current=page]{color:var(--blue2)}
+</style>
+<nav aria-label="메뉴"><div>
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg>홈</a>
+  <a href="#cards" data-v="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="11" height="17" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/></svg>포카</a>
+  <a href="#archive" data-v="archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4v16M5 6h3M5 12h3M5 18h3M11 6h8M11 12h8M11 18h6"/></svg>아카이브</a>
+  <a href="#info" data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"/></svg>멤버·앨범</a>
+</div></nav>
+
+<!-- SHEETS (modals) -->
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(8,10,30,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.pane{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.pane h3{font-size:24px;margin-bottom:12px}
+.f{display:grid;gap:6px;margin-bottom:12px}
+.f label{font-size:14px;font-weight:700}
+.f input,.f select,.f textarea{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px;width:100%}
+.f textarea{min-height:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1}
+.pick{display:grid;place-items:center;aspect-ratio:55/85;width:46%;margin:0 auto 14px;border-radius:12px;border:2px dashed var(--line);background:var(--card);overflow:hidden;color:var(--mute);font-weight:700;text-align:center;font-size:14px;padding:8px}
+.pick img{width:100%;height:100%;object-fit:cover}
+.big{display:block;width:72%;margin:0 auto 14px;aspect-ratio:55/85;object-fit:cover;border-radius:14px}
+.msg{font-size:14px;color:var(--red);min-height:20px}
+</style>
+<div class="sheet" id="pcSheet" role="dialog" aria-modal="true" aria-labelledby="pcT">
+  <form class="pane" id="pcForm">
+    <h3 id="pcT">포카 추가</h3>
+    <label class="pick" id="pick" for="file">탭해서 카메라로 찍기<br>또는 사진 고르기</label>
+    <input type="file" id="file" accept="image/*" capture="environment" hidden>
+    <div class="f"><label for="fMem">멤버</label><select id="fMem"></select></div>
+    <div class="f"><label for="fEra">앨범·이벤트</label><input id="fEra" list="eras" placeholder="예: HOME, 팬싸 특전"><datalist id="eras"></datalist></div>
+    <div class="f"><label for="fVer">버전</label><input id="fVer" placeholder="예: SWEET HOME ver., 럭드"></div>
+    <div class="f"><label for="fOwn">상태</label><select id="fOwn"><option value="have">보유</option><option value="wish">구해요 (위시)</option><option value="trade">교환용</option></select></div>
+    <div class="f"><label for="fNote">메모</label><input id="fNote" placeholder="어디서 얻었는지, 교환 상대 등"></div>
+    <div class="msg" id="pcMsg"></div>
+    <div class="row"><button type="button" class="btn ghost" data-close>취소</button><button class="btn" id="pcSave">저장</button></div>
+  </form>
+</div>
+
+<div class="sheet" id="viewSheet" role="dialog" aria-modal="true" aria-labelledby="vT">
+  <div class="pane">
+    <img class="big" id="vImg" alt="">
+    <h3 id="vT"></h3>
+    <p class="small" id="vMeta"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" id="vFav">최애 표시</button>
+      <button class="btn ghost" id="vDel">삭제</button>
+      <button class="btn" data-close>닫기</button>
+    </div>
+    <div class="row" id="vConfirm" hidden style="margin-top:10px">
+      <span class="small" style="flex:2;align-self:center">이 포카를 삭제할까요? 되돌릴 수 없어요.</span>
+      <button class="btn" style="background:var(--red)" id="vDelYes">삭제</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="logSheet" role="dialog" aria-modal="true" aria-labelledby="lT">
+  <form class="pane" id="logForm">
+    <h3 id="lT">덕질 기록 쓰기</h3>
+    <div class="f"><label for="lDate">날짜</label><input type="date" id="lDate" required></div>
+    <div class="f"><label for="lType">종류</label><select id="lType"><option>콘서트</option><option>팬싸</option><option>음방</option><option>팝업</option><option>앨범 구매</option><option>기타</option></select></div>
+    <div class="f"><label for="lTitle">제목</label><input id="lTitle" required placeholder="예: KNOCK ON 서울 첫콘"></div>
+    <div class="f"><label for="lText">기억하고 싶은 것</label><textarea id="lText" placeholder="셋리스트, 멘트, 같이 간 사람…"></textarea></div>
+    <div class="row"><button type="button" class="btn ghost" data-close>취소</button><button class="btn">저장</button></div>
+  </form>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const MEM=[
+ {k:'성호',en:'SUNGHO',b:'2003-09-04',c:'#2340d8',r:'리더'},
+ {k:'리우',en:'RIWOO',b:'2003-10-22',c:'#e0457b',r:'퍼포먼스'},
+ {k:'재현',en:'JAEHYUN',b:'2003-12-04',c:'#111633',r:'랩·작사'},
+ {k:'태산',en:'TAESAN',b:'2004-08-10',c:'#ff5a3c',r:'메인보컬'},
+ {k:'이한',en:'LEEHAN',b:'2004-10-20',c:'#1f9e8f',r:'보컬'},
+ {k:'운학',en:'WOONHAK',b:'2006-11-29',c:'#8a4fff',r:'막내'}
+];
+const GROUP={k:'단체',c:'#5b6185'};
+const mc=k=>(MEM.find(m=>m.k===k)||GROUP).c;
+
+const DISC=[
+ {d:'2023-05-30',t:'WHO!',s:'데뷔 싱글 · One and Only, Serenade'},
+ {d:'2023-09-04',t:'WHY..',s:'1st EP · 뭣 같아 (But Sometimes)'},
+ {d:'2024-04-15',t:'HOW?',s:'2nd EP · Earth, Wind & Fire'},
+ {d:'2024-09-09',t:'19.99',s:'3rd EP · Nice Guy'},
+ {d:'2025-05-13',t:'No Genre',s:'4th EP · I Feel Good'},
+ {d:'2025-10-20',t:'The Action',s:'5th EP · Hollywood Action'},
+ {d:'2026-06-08',t:'HOME',s:'정규 1집 · VIRAL (선공개 똑똑똑)'}
+];
+const NEWS=[
+ {d:'2026.06',t:"정규 1집 'HOME' 발매",s:"6월 8일 발매, 타이틀곡 'VIRAL'. 멤버 전원이 곡 작업에 참여"},
+ {d:'2026.06',t:'초동 108만 장 돌파',s:"'HOME'으로 4연속 밀리언셀러, 빌보드 200 16위로 팀 최고 기록"},
+ {d:'2026.06',t:'오리콘 주간 앨범 1위',s:'빌보드 200에는 6개 앨범 연속 진입'},
+ {d:'2026.08',t:'일본 신곡·대규모 투어',s:'일본 활동 범위를 넓히는 중'},
+ {d:'2026.04',t:'일본 첫 단독 예능',s:"닛테레 'BOYNEXTDOOR トモダチベース' 방송"},
+ {d:'연말',t:"'2026 WAVE of ECLIPSE' 출연",s:'일산 킨텍스 제2전시장'}
+];
+
+/* ---------- date helpers (local) ---------- */
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const nextOf=(mm,dd)=>{const t=today();let x=new Date(t.getFullYear(),mm-1,dd);if(x<t)x=new Date(t.getFullYear()+1,mm-1,dd);return x};
+const diff=x=>Math.round((x-today())/864e5);
+
+/* ---------- home ---------- */
+function renderHome(){
+  const ev=[{n:'데뷔 기념일',x:nextOf(5,30)}].concat(MEM.map(m=>{const[,mm,dd]=m.b.split('-');return{n:m.k+' 생일',x:nextOf(+mm,+dd)}}));
+  ev.sort((a,b)=>a.x-b.x);
+  const e=ev[0],n=diff(e.x);
+  $('#ddNum').textContent=n===0?'D-DAY':'D-'+n;
+  $('#ddTxt').textContent=`${e.n} · ${e.x.getMonth()+1}월 ${e.x.getDate()}일`;
+  const ms=MEM.map(m=>{const[,mm,dd]=m.b.split('-');return{...m,mm:+mm,dd:+dd,n:diff(nextOf(+mm,+dd))}});
+  const min=Math.min(...ms.map(m=>m.n));
+  $('#bdays').innerHTML=ms.map(m=>`<div class="bd${m.n===min?' next':''}"><div class="av" style="background:${m.c}">${esc(m.k[0])}</div><b>${esc(m.k)}</b><span>${m.mm}.${m.dd} · ${m.n===0?'오늘!':'D-'+m.n}</span></div>`).join('');
+  renderNews();
+}
+function renderNews(){
+  const live=(S.news||[]).slice().sort((a,b)=>(b.date||'')<(a.date||'')?-1:1).slice(0,12);
+  if(live.length){
+    $('#newsAt').textContent='매일 아침 업데이트 · 최근 '+live[0].date.slice(5).replace('-','/');
+    $('#news').innerHTML=live.map(x=>{const u=/^https:\/\//.test(x.url||'')?x.url:'';return `<li><time>${esc((x.date||'').slice(5).replace('-','.'))}</time><div><b>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.title)}</a>`:esc(x.title)}</b><span>${esc(x.summary)}${x.source?' · '+esc(x.source):''}</span></div></li>`}).join('');
+  }else{
+    $('#news').innerHTML=NEWS.map(x=>`<li><time>${esc(x.d)}</time><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></li>`).join('');
+  }
+}
+
+/* ---------- info ---------- */
+function renderInfo(){
+  $('#mems').innerHTML=MEM.map(m=>`<div class="mem" style="background:${m.c}"><h3>${esc(m.k)}</h3><div>${esc(m.en)} · ${esc(m.b.replaceAll('-','.'))}</div></div>`).join('');
+  $('#disc').innerHTML=DISC.slice().reverse().map(x=>`<li><time>${esc(x.d.slice(0,7).replace('-','.'))}</time><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div></li>`).join('');
+  $('#eras').innerHTML=DISC.map(x=>`<option value="${esc(x.t)}">`).join('')+'<option value="팬싸 특전"><option value="시즌그리팅"><option value="콘서트 MD"><option value="럭키드로우">';
+  $('#fMem').innerHTML=MEM.map(m=>`<option>${esc(m.k)}</option>`).join('')+'<option>단체</option>';
+}
+
+/* ---------- storage: cloud (db+assets) or this device (IndexedDB) ---------- */
+const S={mode:null,cards:[],logs:[],db:null,assets:null,urls:new Map()};
+let idb=null;
+function openIdb(){return new Promise(res=>{try{const r=indexedDB.open('onedoor',1);r.onupgradeneeded=()=>{r.result.createObjectStore('cards',{keyPath:'id'});r.result.createObjectStore('logs',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(st,mode);const s=t.objectStore(st);const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)});
+async function loadLocal(){
+  if(!idb){S.cards=[];S.logs=[];return}
+  S.cards=await tx('cards','readonly',s=>s.getAll())||[];
+  S.logs=await tx('logs','readonly',s=>s.getAll())||[];
+}
+function setSync(){
+  const el=$('#sync');el.className='sync'+(S.mode==='cloud'?' cloud':'');
+  el.lastElementChild.textContent=S.mode==='local'?(idb?'이 폰에 저장':'저장 불가'):'불러오는 중';
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+async function init(){
+  renderHome();renderInfo();route();
+  idb=await openIdb();
+  S.mode='local';
+  try{const r=await fetch('news.json?t='+Date.now(),{cache:'no-store'});if(r.ok){S.news=await r.json();renderNews()}}catch(e){}
+  if(S.mode==='local')await loadLocal();
+  setSync();$('#addPc').hidden=false;$('#addLog').hidden=false;
+  renderCards();renderTl();
+}
+function imgSrc(c){
+  if(c.asset)return '/_blob/'+encodeURIComponent(c.asset);
+  if(c.blob){if(!S.urls.has(c.id))S.urls.set(c.id,URL.createObjectURL(c.blob));return S.urls.get(c.id)}
+  return '';
+}
+async function saveCard(meta,blob){
+  const id=uid();
+  if(S.mode==='cloud'){
+    const a=await S.assets.upload(blob);
+    await S.db.doc('cards/'+id).set({...meta,asset:a.id});
+  }else{
+    await tx('cards','readwrite',s=>s.put({id,...meta,blob}));await loadLocal();renderCards();
+  }
+}
+async function updCard(c,patch){
+  if(S.mode==='cloud'){const {id,...rest}=c;await S.db.doc('cards/'+id).set({...rest,...patch})}
+  else{await tx('cards','readwrite',s=>s.put({...c,...patch}));await loadLocal();renderCards()}
+}
+async function delCard(c){
+  if(S.mode==='cloud'){await S.db.doc('cards/'+c.id).delete();if(c.asset){try{await S.assets.delete(c.asset)}catch(e){}}}
+  else{await tx('cards','readwrite',s=>s.delete(c.id));if(S.urls.has(c.id)){URL.revokeObjectURL(S.urls.get(c.id));S.urls.delete(c.id)}await loadLocal();renderCards()}
+}
+async function saveLog(l){
+  const id=uid();
+  if(S.mode==='cloud')await S.db.doc('logs/'+id).set(l);
+  else{await tx('logs','readwrite',s=>s.put({id,...l}));await loadLocal();renderTl()}
+}
+async function delLog(id){
+  if(S.mode==='cloud')await S.db.doc('logs/'+id).delete();
+  else{await tx('logs','readwrite',s=>s.delete(id));await loadLocal();renderTl()}
+}
+
+/* ---------- photo shrink ---------- */
+function shrink(file){return new Promise((res,rej)=>{
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(new Error('변환 실패')),'image/jpeg',.86)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이 사진 형식은 열 수 없어요'))};
+  im.src=u;
+})}
+
+/* ---------- cards view ---------- */
+const F={mem:'전체',own:'all',q:''};
+const OWN={all:'전체',have:'보유',wish:'위시',trade:'교환용',fav:'최애'};
+function renderCards(){
+  const all=S.cards.slice().sort((a,b)=>(b.at||0)-(a.at||0));
+  const have=all.filter(c=>c.own!=='wish');
+  $('#pcCount').textContent=`보유 ${have.length} · 위시 ${all.length-have.length}`;
+  const counts=MEM.concat([GROUP]).map(m=>({...m,n:have.filter(c=>c.member===m.k).length}));
+  const max=Math.max(1,...counts.map(c=>c.n));
+  $('#stats').innerHTML=counts.map(c=>`<div class="bar"><span>${esc(c.k)}</span><i><em style="width:${c.n/max*100}%;background:${c.c}"></em></i><b>${c.n}</b></div>`).join('');
+  $('#memChips').innerHTML=['전체',...MEM.map(m=>m.k),'단체'].map(k=>`<button class="chip" data-mem="${esc(k)}" aria-pressed="${F.mem===k}">${esc(k)}</button>`).join('');
+  $('#ownChips').innerHTML=Object.entries(OWN).map(([k,v])=>`<button class="chip" data-own="${k}" aria-pressed="${F.own===k}">${v}</button>`).join('');
+  const q=F.q.trim().toLowerCase();
+  const list=all.filter(c=>(F.mem==='전체'||c.member===F.mem)&&(F.own==='all'||(F.own==='fav'?c.fav:c.own===F.own))&&(!q||[c.era,c.ver,c.note,c.member].join(' ').toLowerCase().includes(q)));
+  if(!all.length){$('#grid').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>첫 포카를 찍어볼까요?</b>아래 노란 버튼을 누르면 카메라가 열려요.<br>멤버·앨범·버전을 붙여서 바인더처럼 정리돼요.</div>`;return}
+  if(!list.length){$('#grid').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 포카가 없어요</b>필터를 바꿔 보세요.</div>`;return}
+  $('#grid').innerHTML=list.map(c=>`<button class="pc" data-id="${esc(c.id)}" aria-label="${esc(c.member)} ${esc(c.era)} 포카"><img loading="lazy" src="${esc(imgSrc(c))}" alt="">${c.own==='wish'?'<span class="wish">구해요</span>':''}${c.fav?'<svg class="fav" viewBox="0 0 24 24"><path fill="#ffd23f" stroke="#111633" stroke-width="1.5" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>':''}<span class="tag" style="background:${mc(c.member)}">${esc(c.member)}${c.own==='trade'?' · 교환':''}</span></button>`).join('');
+}
+
+/* ---------- archive view ---------- */
+let TLF='all';
+function renderTl(){
+  $('#tlChips').innerHTML=[['all','전체'],['rel','발매'],['mine','내 기록']].map(([k,v])=>`<button class="chip" data-tl="${k}" aria-pressed="${TLF===k}">${v}</button>`).join('');
+  const items=[...(TLF!=='mine'?DISC.map(x=>({d:x.d,t:x.t,s:x.s,rel:1})):[]),...(TLF!=='rel'?S.logs.map(l=>({d:l.date,t:l.title,s:l.text,k:l.type,id:l.id})):[])].sort((a,b)=>a.d<b.d?1:-1);
+  $('#tl').innerHTML=items.length?items.map(i=>`<li class="${i.rel?'':'mine'}"><time>${esc((i.d||'').replaceAll('-','.'))}</time><b>${esc(i.t)}${i.k?`<span class="k">${esc(i.k)}</span>`:''}</b>${i.s?`<p>${esc(i.s)}</p>`:''}${i.id?`<button class="del" data-log="${esc(i.id)}">삭제</button>`:''}</li>`).join(''):'<li class="mine"><b>아직 내 기록이 없어요</b><p>첫 콘서트, 첫 팬싸를 남겨 보세요.</p></li>';
+}
+
+/* ---------- routing ---------- */
+const VIEWS=['home','cards','archive','info'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#addPc').style.display=v==='cards'?'':'none';
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* ---------- sheets ---------- */
+const open=id=>{$(id).classList.add('on')};
+const close=el=>{el.classList.remove('on')};
+document.querySelectorAll('.sheet').forEach(s=>{s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))close(s)})});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sheet.on').forEach(close)});
+
+/* add photocard */
+let picked=null;
+$('#addPc').onclick=()=>{picked=null;$('#pcForm').reset();$('#pick').innerHTML='탭해서 카메라로 찍기<br>또는 사진 고르기';$('#pcMsg').textContent='';if(F.mem!=='전체')$('#fMem').value=F.mem;open('#pcSheet')};
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('#pcMsg').textContent='';
+  try{picked=await shrink(f);const u=URL.createObjectURL(picked);$('#pick').innerHTML=`<img src="${u}" alt="고른 포카">`}catch(err){$('#pcMsg').textContent=err.message}
+};
+$('#pcForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!picked){$('#pcMsg').textContent='포카 사진을 먼저 찍거나 골라 주세요.';return}
+  const b=$('#pcSave');b.disabled=true;b.textContent='저장 중…';
+  try{
+    await saveCard({member:$('#fMem').value,era:$('#fEra').value.trim(),ver:$('#fVer').value.trim(),own:$('#fOwn').value,note:$('#fNote').value.trim(),fav:false,at:Date.now()},picked);
+    close($('#pcSheet'));
+  }catch(err){$('#pcMsg').textContent='저장하지 못했어요: '+(err&&err.message||'다시 시도해 주세요')}
+  b.disabled=false;b.textContent='저장';
+};
+
+/* view photocard */
+let cur=null;
+$('#grid').addEventListener('click',e=>{
+  const b=e.target.closest('.pc');if(!b)return;
+  cur=S.cards.find(c=>c.id===b.dataset.id);if(!cur)return;
+  $('#vImg').src=imgSrc(cur);
+  $('#vT').textContent=`${cur.member} · ${cur.era||'앨범 미지정'}`;
+  $('#vMeta').textContent=[cur.ver,{have:'보유',wish:'구해요',trade:'교환용'}[cur.own],cur.note].filter(Boolean).join(' · ');
+  $('#vFav').textContent=cur.fav?'최애 해제':'최애 표시';
+  $('#vConfirm').hidden=true;
+  open('#viewSheet');
+});
+$('#vFav').onclick=async()=>{if(!cur)return;const v=!cur.fav;await updCard(cur,{fav:v});cur={...cur,fav:v};$('#vFav').textContent=v?'최애 해제':'최애 표시'};
+$('#vDel').onclick=()=>{$('#vConfirm').hidden=false};
+$('#vDelYes').onclick=async()=>{if(!cur)return;await delCard(cur);cur=null;close($('#viewSheet'))};
+
+/* filters */
+$('#memChips').addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(b){F.mem=b.dataset.mem;renderCards()}});
+$('#ownChips').addEventListener('click',e=>{const b=e.target.closest('[data-own]');if(b){F.own=b.dataset.own;renderCards()}});
+$('#q').addEventListener('input',e=>{F.q=e.target.value;renderCards()});
+
+/* logs */
+$('#addLog').onclick=()=>{$('#logForm').reset();$('#lDate').value=ymd(today());open('#logSheet')};
+$('#logForm').onsubmit=async e=>{e.preventDefault();await saveLog({date:$('#lDate').value,type:$('#lType').value,title:$('#lTitle').value.trim(),text:$('#lText').value.trim(),at:Date.now()});close($('#logSheet'))};
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('[data-log]');if(b){if(b.dataset.sure){delLog(b.dataset.log)}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제'}}});
+$('#tlChips').addEventListener('click',e=>{const b=e.target.closest('[data-tl]');if(b){TLF=b.dataset.tl;renderTl()}});
+
+/* backup */
+const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
+$('#bkOut').onclick=async()=>{
+  $('#bkMsg').textContent='백업 파일 만드는 중…';
+  try{
+    const cards=[];for(const c of S.cards){const {blob,...rest}=c;cards.push({...rest,img:blob?await b64(blob):''})}
+    const data=JSON.stringify({app:'onedoor',v:1,saved:Date.now(),cards,logs:S.logs});
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+    a.download='onedoor-backup-'+ymd(today())+'.json';document.body.appendChild(a);a.click();a.remove();
+    $('#bkMsg').textContent=`포카 ${cards.length}장, 기록 ${S.logs.length}개를 저장했어요. 다운로드 폴더를 확인하세요.`;
+  }catch(e){$('#bkMsg').textContent='백업 파일을 만들지 못했어요.'}
+};
+$('#bkIn').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());if(d.app!=='onedoor')throw 0;
+    let n=0;
+    for(const c of d.cards||[]){const {img,...rest}=c;const blob=img?await (await fetch(img)).blob():null;await tx('cards','readwrite',s=>s.put({...rest,blob}));n++}
+    for(const l of d.logs||[])await tx('logs','readwrite',s=>s.put(l));
+    await loadLocal();renderCards();renderTl();
+    $('#bkMsg').textContent=`포카 ${n}장, 기록 ${(d.logs||[]).length}개를 불러왔어요.`;
+  }catch(err){$('#bkMsg').textContent='원도어 다이어리 백업 파일이 아니에요.'}
+  e.target.value='';
+};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+init();
+}
+</script>
+</body>
+</html>
